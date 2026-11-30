@@ -5,6 +5,26 @@ const util = require("util");
 const scrypt = util.promisify(crypto.scrypt);
 const { userSchema } = require("../validation/userSchema");
 
+const { randomUUID } = require("crypto");
+const jwt = require("jsonwebtoken");
+
+const cookieFlags = (req) => {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production", // only when HTTPS is available
+    sameSite: "Strict",
+  };
+};
+
+const setJwtCookie = (req, res, user) => {
+  // Signs the JWT
+  const payload = { id: user.id, csrfToken: randomUUID() };
+  const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1h" }); // 1 hour expiration
+  // Sets the cookie.  Note that the cookie flags have to be different in production and in test.
+  res.cookie("jwt", token, { ...cookieFlags(req), maxAge: 3600000 }); // 1 hour expiration
+  return payload.csrfToken; // this is needed in the body returned by logon() or register()
+};
+
 async function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");
   const derivedKey = await scrypt(password, salt, 64);
@@ -67,11 +87,13 @@ async function register(req, res, next) {
   });
 
   //mark the user as logged in by storing their database id
-  global.user_id = result.user.id;
+  const csrfToken = setJwtCookie(req, res, result.user);
 
   //sends the response as JSON
   res.status(201).json({
-    user: result.user,
+    csrfToken,
+    name: result.user.name,
+    email: result.user.email,
     welcomeTasks: result.welcomeTasks,
     transactionStatus: "success" 
   });
@@ -114,15 +136,19 @@ async function logon(req, res) {
     return;
   }
 
-  global.user_id = registeredUser.id;
+  const csrfToken = setJwtCookie(req, res, registeredUser);
   res
     .status(200)
-    .json({ name: registeredUser.name, email: registeredUser.email });
+    .json({ 
+      csrfToken, 
+      name: registeredUser.name, 
+      email: registeredUser.email 
+    });
 }
 
 function logoff(req, res) {
-  global.user_id = null;
   res
+    .clearCookie("jwt", cookieFlags(req))
     .status(200)
     .json({ message: "You have successfully logged out. See you soon!" });
 }
