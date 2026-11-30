@@ -3,7 +3,8 @@ const express = require("express");
 const app = express();
 app.use(express.json());
 
-global.user_id = null;
+const cookieParser = require("cookie-parser");
+app.use(cookieParser());
 
 const timeRouter = require("./routes/timeRoutes");
 app.use("/api", timeRouter);
@@ -11,12 +12,12 @@ app.use("/api", timeRouter);
 const userRouter = require("./routes/userRoutes");
 app.use("/api/users", userRouter);
 
-const authMiddleware = require("./middleware/auth");
+const jwtMiddleware = require("./middleware/jwtMiddleware");
 const taskRouter = require("./routes/taskRoutes");
-app.use("/api/tasks", authMiddleware, taskRouter);
+app.use("/api/tasks", jwtMiddleware, taskRouter);
 
 const analyticsRouter = require("./routes/analyticsRoutes");
-app.use("/api/analytics", authMiddleware, analyticsRouter);
+app.use("/api/analytics", jwtMiddleware, analyticsRouter);
 
 app.get("/", (req, res) => {
   res.send("Hello, World!");
