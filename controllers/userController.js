@@ -92,8 +92,7 @@ async function register(req, res, next) {
   //sends the response as JSON
   res.status(201).json({
     csrfToken,
-    name: result.user.name,
-    email: result.user.email,
+    user: {name: result.user.name, email: result.user.email },
     welcomeTasks: result.welcomeTasks,
     transactionStatus: "success" 
   });
@@ -147,8 +146,8 @@ async function logon(req, res) {
 }
 
 function logoff(req, res) {
+  res.clearCookie("jwt", cookieFlags(req));
   res
-    .clearCookie("jwt", cookieFlags(req))
     .status(200)
     .json({ message: "You have successfully logged out. See you soon!" });
 }

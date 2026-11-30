@@ -1,10 +1,25 @@
 const prisma = require("./db/prisma");
 const express = require("express");
 const app = express();
+const helmet = require("helmet");
+const { xss } = require("express-xss-sanitizer");
+const rateLimiter = require("express-rate-limit");
+app.set("trust proxy", 1);
+
+app.use(
+  rateLimiter({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 100, // limits each IP to 100 requests per windowMs
+  }),
+);
+
 app.use(express.json());
+app.use(helmet());
 
 const cookieParser = require("cookie-parser");
 app.use(cookieParser());
+
+app.use(xss());
 
 const timeRouter = require("./routes/timeRoutes");
 app.use("/api", timeRouter);
