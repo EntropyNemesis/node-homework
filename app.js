@@ -1,9 +1,25 @@
 const prisma = require("./db/prisma");
 const express = require("express");
 const app = express();
-app.use(express.json());
+const helmet = require("helmet");
+const { xss } = require("express-xss-sanitizer");
+const rateLimiter = require("express-rate-limit");
+app.set("trust proxy", 1);
 
-global.user_id = null;
+app.use(
+  rateLimiter({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 100, // limits each IP to 100 requests per windowMs
+  }),
+);
+
+app.use(express.json());
+app.use(helmet());
+
+const cookieParser = require("cookie-parser");
+app.use(cookieParser());
+
+app.use(xss());
 
 const timeRouter = require("./routes/timeRoutes");
 app.use("/api", timeRouter);
@@ -11,12 +27,12 @@ app.use("/api", timeRouter);
 const userRouter = require("./routes/userRoutes");
 app.use("/api/users", userRouter);
 
-const authMiddleware = require("./middleware/auth");
+const jwtMiddleware = require("./middleware/jwtMiddleware");
 const taskRouter = require("./routes/taskRoutes");
-app.use("/api/tasks", authMiddleware, taskRouter);
+app.use("/api/tasks", jwtMiddleware, taskRouter);
 
 const analyticsRouter = require("./routes/analyticsRoutes");
-app.use("/api/analytics", authMiddleware, analyticsRouter);
+app.use("/api/analytics", jwtMiddleware, analyticsRouter);
 
 app.get("/", (req, res) => {
   res.send("Hello, World!");
