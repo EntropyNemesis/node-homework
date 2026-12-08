@@ -69,8 +69,8 @@ async function index(req, res) {
     hasPrev: page > 1
   };
 
-  //returning 404 if that user has no tasks
-  // if (tasks.length === 0) return res.status(404).json({message: "No tasks were found for this user."});
+  //returning 404 if that user has no tasks (commented out earlier, but undoing that for assignment 9)
+  if (tasks.length === 0) return res.status(404).json({message: "No tasks were found for this user."});
 
   res.status(200).json({tasks, pagination});
 };
