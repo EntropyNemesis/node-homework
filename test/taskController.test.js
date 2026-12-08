@@ -170,7 +170,6 @@ describe("testing the update and delete of tasks", () => {
         const req = httpMocks.createRequest({
             method: "PATCH",
             body: { isCompleted: true },
-            user: { id: user1.id }
         });
         req.user = { id: user1.id };
         req.params = { id: saveTaskId.toString() };
@@ -182,8 +181,7 @@ describe("testing the update and delete of tasks", () => {
     it("29. User2 can't set user 1's task corresponding to saveTaskId to isCompleted: true", async () => {
         const req = httpMocks.createRequest({
             method: "PATCH",
-            body: { isCompleted: true },
-            user: { id: user1.id }
+            body: { isCompleted: true }
         });
         req.user = { id: user2.id };
         req.params = { id: saveTaskId.toString() };
@@ -194,8 +192,7 @@ describe("testing the update and delete of tasks", () => {
 
     it("30. User2 can't delete this task", async () => {
         const req = httpMocks.createRequest({
-            method: "DELETE",
-            user: { id: user1.id }
+            method: "DELETE"
         });
         req.user = { id: user2.id };
         req.params = { id: saveTaskId.toString() };
@@ -206,8 +203,7 @@ describe("testing the update and delete of tasks", () => {
 
     it("31. User 1 can delete this task", async () => {
         const req = httpMocks.createRequest({
-            method: "DELETE",
-            user: { id: user1.id }
+            method: "DELETE"
         });
         req.user = { id: user1.id };
         req.params = { id: saveTaskId.toString() };
