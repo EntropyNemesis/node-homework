@@ -45,8 +45,9 @@ describe("testing logon, register, and logoff", () => {
   it("33. A user can be registered.", async () => {
     const req = httpMocks.createRequest({
       method: "POST",
-      body: { name: "Bob", email: "bob@sample.com", password: "Pa$$word20" },
+      body: { name: "Bob", email: "bob@sample.com", password: "Pa$$word20" }
     });
+    req.headers["X-Recaptcha-Test"] = process.env.RECAPTCHA_BYPASS
     saveRes = MockResponseWithCookies();
     await waitForRouteHandlerCompletion(register, req, saveRes);
     expect(saveRes.statusCode).toBe(201); // success!

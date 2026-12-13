@@ -13,7 +13,7 @@ app.use(
   }),
 );
 
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 app.use(helmet());
 
 const cookieParser = require("cookie-parser");
