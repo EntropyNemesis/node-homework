@@ -1,2 +1,17 @@
-//public Render URL for this app project
+Public Render URL for this app project:
 https://ctd-node-homework-sjedwards.onrender.com/
+
+This public URL does connect users to the deployed back end, but 
+all it currently shows is Hello, World! confirming its deployment 
+is successful.
+
+The back end can be tested and demonstrated using Postman API calls,
+while the local (undeployed) React front end can be pointed to this back end 
+by pointing the front end's VITE_TARGET environement variable to the URL above,
+for a live testing experience.
+
+The extra features added to this application include pagination, task filtering,
+and role based user access control, with basic users that can see and work with 
+only their own tasks, versus a new manager role that can view the productivity 
+analytics of all users. The role value can be set and changed in Prisma Studio, 
+though a basic user role is the default upon first user login.

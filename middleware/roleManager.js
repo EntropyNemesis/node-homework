@@ -7,7 +7,6 @@ const send403 = (res) => {
 };
 
 module.exports = async (req, res, next) => {
-    console.log(req.user);
   const role = req.user?.role;
   if (role !== "manager") {
     return send403(res);
