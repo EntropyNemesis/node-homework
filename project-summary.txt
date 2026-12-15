@@ -1,2 +1,67 @@
-//public Render URL for this app project
+Public Render URL for this app project:
 https://ctd-node-homework-sjedwards.onrender.com/
+
+This public URL does connect users to the deployed back end, but 
+all it currently shows is Hello, World! confirming its deployment 
+is successful.
+
+The back end can be tested and demonstrated using Postman API calls,
+while the local (undeployed) React front end can be pointed to this back end 
+by pointing the front end's VITE_TARGET environement variable to the URL above,
+for a live testing experience.
+
+EXTRA FEATURES (endpoints with testing instructions summarized with help from Claude Code)
+
+This app adds pagination, task filtering, and role-based access control.
+Users have one of two roles:
+  - basic (the default for every new registration): can see and work with
+    only their own tasks.
+  - manager: can also use the analytics endpoints below, which show data
+    across all users.
+To make a user a manager, set the role column on their row in the users
+table to "manager" (for example in Prisma Studio), then log on afterward so
+the new role is included in the login token.
+
+How to try these endpoints (base URL: the Render URL above)
+  1. POST /api/users/logon with a JSON body: { "email": "...", "password": "..." }
+     This sets the jwt cookie that the requests below need. Every endpoint
+     below is a GET request, so no X-CSRF-TOKEN header is needed.
+  2. Send the requests below. Who can use each one:
+       - not logged on: 401 for every endpoint below
+       - logged on as a basic user: 403 for the /api/analytics endpoints
+       - logged on as a manager: full access
+
+Task list, with pagination and filtering (any logged-on user, own tasks only)
+  GET /api/tasks
+    page    optional, whole number of 1 or more, default 1
+    limit   optional, whole number from 1 to 100, default 10
+    find    optional, returns only tasks whose title contains this text
+            (not case-sensitive)
+    Example: GET /api/tasks?page=2&limit=5&find=report
+    The response includes a pagination object with page, limit, total,
+    pages, hasNext and hasPrev. Returns 404 if no tasks match.
+
+Manager-only analytics endpoints
+  GET /api/analytics/users
+    Every user, with their total task count and up to 5 of their
+    incomplete task ids. Paginated.
+    page    optional, whole number of 1 or more, default 1
+    limit   optional, whole number from 1 to 100, default 10
+    Example: GET /api/analytics/users?page=1&limit=5
+
+  GET /api/analytics/users/:id
+    One user's task counts by completion status, their 10 most recent
+    tasks, and the number of tasks they created in the past 7 days.
+    :id is the user's numeric id. Returns 400 if it isn't a number,
+    404 if no user has that id.
+    Example: GET /api/analytics/users/3
+
+  GET /api/analytics/tasks/search
+    Searches every user's tasks by task title or by user name (not
+    case-sensitive). Exact title matches are listed first, then titles
+    that start with the search text, then the rest.
+        q: required, at least 2 characters
+        limit:  optional, whole number from 1 to 100, default 20
+        
+    Example: GET /api/analytics/tasks/search?q=profile&limit=10
+    The response includes results, query, and count.
